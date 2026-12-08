@@ -63,3 +63,24 @@ year_min <- min(cars_ice$year, na.rm = TRUE)
 year_max <- max(cars_ice$year, na.rm = TRUE)
 cat("\nCars per model year:\n")
 print(table(cars_ice$year))
+
+# Descriptive statistics 
+describe <- function(x) {
+  tibble(n = length(x), mean = mean(x), median = median(x), sd = sd(x),
+         IQR = IQR(x), min = min(x), max = max(x))
+}
+
+desc_stats <- bind_rows(
+  `Price (JOD)`      = describe(cars_ice$price_jod),   # dependent variable first
+  `Engine size (CC)` = describe(cars_ice$engine_cc),
+  .id = "variable"
+) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 1)))
+
+cat("\n DESCRIPTIVE STATISTICS \n")
+print(as.data.frame(desc_stats))
+
+# Skewness (base R formula) - shows how far each variable is from normal
+skewness <- function(x) mean((x - mean(x))^3) / sd(x)^3
+cat("\nSkewness - Price:", round(skewness(cars_ice$price_jod), 2),
+    "| Engine size:", round(skewness(cars_ice$engine_cc), 2), "\n")

@@ -32,3 +32,34 @@ cars <- cars_raw %>%
     year      = as.numeric(str_extract(Model, "\\d{4}$")),  # model year
     brand     = word(Model, 1)                           # manufacturer
   )
+
+
+# Electric cars are listed as 0 CC - they have no engine displacement,
+# so they cannot be included in an engine-size analysis.
+n_electric <- sum(cars$engine_cc == 0, na.rm = TRUE)
+n_missing  <- sum(is.na(cars$engine_cc) | is.na(cars$price_jod))
+
+# Data-entry error: an engine below 600 CC is not realistic for a car
+# (e.g. "BMW 5 Series 2000" is listed as "4 CC"), so such rows are removed.
+implausible <- cars %>% filter(engine_cc > 0, engine_cc < 600)
+cat("\nImplausible engine sizes removed:\n")
+print(as.data.frame(select(implausible, Model, Power, Price)))
+
+cars_ice <- cars %>%
+  filter(!is.na(engine_cc), !is.na(price_jod), engine_cc >= 600)
+
+cat("\n CLEANING SUMMARY \n")
+cat("Total cars in dataset          :", nrow(cars), "\n")
+cat("Electric cars removed (0 CC)   :", n_electric, "\n")
+cat("Rows with missing CC/price     :", n_missing, "\n")
+cat("Implausible CC (< 600) removed :", nrow(implausible), "\n")
+cat("Cars used in the analysis      :", nrow(cars_ice), "\n")
+cat("Model years covered            :", min(cars_ice$year, na.rm = TRUE), "-",
+    max(cars_ice$year, na.rm = TRUE), "\n")
+cat("Number of brands               :", n_distinct(cars_ice$brand), "\n")
+
+# Period covered: number of cars per model year
+year_min <- min(cars_ice$year, na.rm = TRUE)
+year_max <- max(cars_ice$year, na.rm = TRUE)
+cat("\nCars per model year:\n")
+print(table(cars_ice$year))

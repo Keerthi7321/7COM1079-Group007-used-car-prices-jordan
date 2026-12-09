@@ -84,3 +84,35 @@ print(as.data.frame(desc_stats))
 skewness <- function(x) mean((x - mean(x))^3) / sd(x)^3
 cat("\nSkewness - Price:", round(skewness(cars_ice$price_jod), 2),
     "| Engine size:", round(skewness(cars_ice$engine_cc), 2), "\n")
+
+# Main plot - scatter plot of price vs engine size 
+# A scatter plot is the appropriate plot for a correlation RQ: each point is
+# one car, and the trend line shows the direction of the relationship.
+# Price (dependent variable) is on the y-axis.
+x_max <- max(cars_ice$engine_cc) * 1.10   # axes extend beyond the data
+y_max <- max(cars_ice$price_jod) * 1.10
+
+p_scatter <- ggplot(cars_ice, aes(x = engine_cc, y = price_jod)) +
+  geom_point(aes(colour = turbo), alpha = 0.6, size = 2) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
+              colour = "black", linewidth = 0.8) +
+  scale_colour_manual(values = c(`FALSE` = "#1f77b4", `TRUE` = "#d62728"),
+                      labels = c("Non-turbo", "Turbo"), name = "Engine type") +
+  scale_x_continuous(breaks = seq(0, 7000, 1000), expand = c(0, 0)) +
+  scale_y_continuous(labels = scales::comma, expand = c(0, 0)) +
+  coord_cartesian(xlim = c(0, x_max), ylim = c(0, y_max)) +  # zoom, keeps all data
+  labs(
+    title    = "Used car prices against engine size in Jordan",
+    subtitle = paste0("Petrol and hybrid cars, model years ", year_min, " to ",
+                      year_max, " (n = ", nrow(cars_ice), ")\n",
+                      "Black line = linear trend with 95% confidence interval"),
+    x        = "Engine size (cubic centimetres, CC)",
+    y        = "Price (Jordanian Dinar, JOD)",
+    caption  = "Figure 1. Source: car_prices_jordan.csv"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+
+print(p_scatter)
+ggsave("outputs/fig1_scatter_cc_vs_price.png", p_scatter,
+       width = 8, height = 6, dpi = 300, bg = "white")

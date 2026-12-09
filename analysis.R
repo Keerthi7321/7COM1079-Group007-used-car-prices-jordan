@@ -116,3 +116,33 @@ p_scatter <- ggplot(cars_ice, aes(x = engine_cc, y = price_jod)) +
 print(p_scatter)
 ggsave("outputs/fig1_scatter_cc_vs_price.png", p_scatter,
        width = 8, height = 6, dpi = 300, bg = "white")
+
+
+# Supplementary plot - histogram of price + normal curve 
+# Required for a correlation RQ: shows the distribution of the variable and
+# whether it is normal (justifies the choice of test).
+price_mean <- mean(cars_ice$price_jod)
+price_sd   <- sd(cars_ice$price_jod)
+
+p_hist_price <- ggplot(cars_ice, aes(x = price_jod)) +
+  geom_histogram(binwidth = 10000, boundary = 0,
+                 fill = "#9ecae1", colour = "white") +
+  # normal curve scaled to counts: density x n x bin width
+  stat_function(fun = function(x) dnorm(x, price_mean, price_sd) *
+                  nrow(cars_ice) * 10000,
+                colour = "#d62728", linewidth = 1) +
+  scale_x_continuous(limits = c(-20000, 280000), labels = scales::comma,
+                     breaks = seq(0, 275000, 50000)) +
+  labs(
+    title    = "Distribution of used car prices in Jordan",
+    subtitle = paste0("Model years ", year_min, " to ", year_max,
+                      "\nRed curve = normal distribution with the same mean and SD"),
+    x        = "Price (Jordanian Dinar, JOD)",
+    y        = "Number of cars",
+    caption  = "Figure 2. Bin width = 10,000 JOD"
+  ) +
+  theme_minimal(base_size = 12)
+
+print(p_hist_price)
+ggsave("outputs/fig2_hist_price.png", p_hist_price,
+       width = 8, height = 6, dpi = 300, bg = "white")

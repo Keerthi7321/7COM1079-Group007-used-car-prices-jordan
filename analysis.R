@@ -172,3 +172,19 @@ p_hist_cc <- ggplot(cars_ice, aes(x = engine_cc)) +
 print(p_hist_cc)
 ggsave("outputs/fig3_hist_cc.png", p_hist_cc,
        width = 8, height = 6, dpi = 300, bg = "white")
+
+# Normality check (supports the choice of test) 
+shapiro_price <- shapiro.test(cars_ice$price_jod)
+shapiro_cc    <- shapiro.test(cars_ice$engine_cc)
+
+cat("\n SHAPIRO-WILK NORMALITY TESTS \n")
+print(shapiro_price)
+print(shapiro_cc)
+
+if (shapiro_price$p.value < alpha | shapiro_cc$p.value < alpha) {
+  cat("At least one variable is NOT normally distributed (p <", alpha, ").\n")
+  cat("Pearson's assumption of normality is violated, so the\n")
+  cat("non-parametric Spearman's rank correlation is used.\n")
+} else {
+  cat("Both variables look normal - Pearson would also be appropriate.\n")
+}

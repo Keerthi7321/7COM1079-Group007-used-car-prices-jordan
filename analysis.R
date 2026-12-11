@@ -146,3 +146,29 @@ p_hist_price <- ggplot(cars_ice, aes(x = price_jod)) +
 print(p_hist_price)
 ggsave("outputs/fig2_hist_price.png", p_hist_price,
        width = 8, height = 6, dpi = 300, bg = "white")
+
+
+# Optional extra plot - histogram of engine size 
+cc_mean <- mean(cars_ice$engine_cc)
+cc_sd   <- sd(cars_ice$engine_cc)
+
+p_hist_cc <- ggplot(cars_ice, aes(x = engine_cc)) +
+  geom_histogram(binwidth = 250, boundary = 0,
+                 fill = "#a1d99b", colour = "white") +
+  stat_function(fun = function(x) dnorm(x, cc_mean, cc_sd) *
+                  nrow(cars_ice) * 250,
+                colour = "#d62728", linewidth = 1) +
+  scale_x_continuous(limits = c(0, 7000), breaks = seq(0, 7000, 1000)) +
+  labs(
+    title    = "Distribution of engine sizes of used cars in Jordan",
+    subtitle = paste0("Model years ", year_min, " to ", year_max,
+                      "\nRed curve = normal distribution with the same mean and SD"),
+    x        = "Engine size (cubic centimetres, CC)",
+    y        = "Number of cars",
+    caption  = "Figure 3. Bin width = 250 CC"
+  ) +
+  theme_minimal(base_size = 12)
+
+print(p_hist_cc)
+ggsave("outputs/fig3_hist_cc.png", p_hist_cc,
+       width = 8, height = 6, dpi = 300, bg = "white")

@@ -202,3 +202,36 @@ pearson <- cor.test(cars_ice$price_jod, cars_ice$engine_cc,
                     method = "pearson", alternative = "two.sided")
 cat("\n PEARSON CORRELATION (for comparison only) \n")
 print(pearson)
+
+# Decision on H0 and interpretation 
+rho     <- unname(spearman$estimate)
+p_value <- spearman$p.value
+
+strength <- case_when(
+  abs(rho) >= 0.7 ~ "strong",
+  abs(rho) >= 0.4 ~ "moderate",
+  abs(rho) >= 0.1 ~ "weak",
+  TRUE            ~ "negligible"
+)
+direction <- if_else(rho > 0, "positive", "negative")
+
+cat("\n DECISION \n")
+cat("Spearman's rho =", round(rho, 3), "\n")
+cat("p-value        =", format.pval(p_value, digits = 3, eps = 1e-16), "\n")
+cat("n              =", nrow(cars_ice), "\n")
+cat("Effect         =", strength, direction, "correlation\n\n")
+
+if (p_value < alpha) {
+  cat("p <", alpha, "-> REJECT H0.\n")
+  cat("There is a statistically significant", strength, direction,
+      "correlation\nbetween the price of used cars in Jordan",
+      paste0("(model years ", year_min, " to ", year_max, ")"),
+      "and engine size.\n")
+} else {
+  cat("p >=", alpha, "-> DO NOT REJECT H0.\n")
+  cat("There is no statistically significant correlation between the\n",
+      "price of used cars in Jordan and engine size.\n")
+}
+
+cat("\nAnalysis finished:", format(Sys.time()), "\n")
+sink()

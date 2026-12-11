@@ -188,3 +188,17 @@ if (shapiro_price$p.value < alpha | shapiro_cc$p.value < alpha) {
 } else {
   cat("Both variables look normal - Pearson would also be appropriate.\n")
 }
+
+#  Hypothesis test - Spearman's rank correlation 
+spearman <- cor.test(cars_ice$price_jod, cars_ice$engine_cc,
+                     method = "spearman", alternative = "two.sided",
+                     exact = FALSE)   # exact = FALSE because of tied values
+
+cat("\n SPEARMAN'S RANK CORRELATION (main test) \n")
+print(spearman)
+
+# Pearson for comparison only (not the main test)
+pearson <- cor.test(cars_ice$price_jod, cars_ice$engine_cc,
+                    method = "pearson", alternative = "two.sided")
+cat("\n PEARSON CORRELATION (for comparison only) \n")
+print(pearson)

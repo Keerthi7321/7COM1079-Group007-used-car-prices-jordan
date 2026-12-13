@@ -159,6 +159,7 @@ p_hist_cc <- ggplot(cars_ice, aes(x = engine_cc)) +
                   nrow(cars_ice) * 250,
                 colour = "#d62728", linewidth = 1) +
   scale_x_continuous(limits = c(0, 7000), breaks = seq(0, 7000, 1000)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
   labs(
     title    = "Distribution of engine sizes of used cars in Jordan",
     subtitle = paste0("Model years ", year_min, " to ", year_max,
